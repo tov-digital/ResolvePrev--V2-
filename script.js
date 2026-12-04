@@ -2433,25 +2433,32 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         }
 
-        // 2. Fallback local se a Edge Function não estiver ativa
-        if (!apiHandled && supabase) {
-          const createPayload = {
-            id: newUserId,
-            full_name: name,
-            nome: name,
-            email: email,
-            role: role,
-            operacao: operacao
-          };
-
-          const { error: profileError } = await supabase
-            .from('profiles')
-            .upsert(createPayload, { onConflict: 'id' });
-
-          if (profileError) {
+        // 2. Garantir persistência direta de role e operacao na tabela profiles (mesmo se a Edge Function estiver desatualizada)
+        if (supabase) {
+          if (apiHandled && newUserId && !String(newUserId).startsWith('usr_')) {
             await supabase
               .from('profiles')
-              .upsert({ id: newUserId, full_name: name, email: email, role: role, operacao: operacao }, { onConflict: 'id' });
+              .update({ role: role, operacao: operacao, updated_at: new Date().toISOString() })
+              .eq('id', newUserId);
+          } else if (!apiHandled) {
+            const createPayload = {
+              id: newUserId,
+              full_name: name,
+              nome: name,
+              email: email,
+              role: role,
+              operacao: operacao
+            };
+
+            const { error: profileError } = await supabase
+              .from('profiles')
+              .upsert(createPayload, { onConflict: 'id' });
+
+            if (profileError) {
+              await supabase
+                .from('profiles')
+                .upsert({ id: newUserId, full_name: name, email: email, role: role, operacao: operacao }, { onConflict: 'id' });
+            }
           }
         }
 
@@ -4474,11 +4481,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let query = supabase.from(getCurrentTable()).select('*').in('status', tabStages);
 
-    // Quem vê TODOS os cards da aba: Administradores e Supervisores
-    const canSeeAllCards = isAdmin || userRole === 'supervisor_comercial' || userRole === 'supervisor_juridico';
+    // Quem vê TODOS os cards da aba: Administradores, Supervisores e Operadores Jurídicos (nas suas abas)
+    const canSeeAllCards =
+      isAdmin ||
+      userRole === 'supervisor_comercial' ||
+      userRole === 'supervisor_juridico' ||
+      userRole === 'operador_juridico' ||
+      userRole === 'advogado';
 
-    // Operadores (operador_comercial, operador_juridico e legacy usuario/advogado) vêem apenas cards atribuídos a eles
-    // Na aba judicial os registros são visíveis independentemente de user_id
+    // Operadores comerciais (operador_comercial, analista e legacy usuario) vêem apenas cards atribuídos a eles
+    // Na aba judicial (Insucessos) os registros são visíveis independentemente de user_id
     if (!canSeeAllCards && window.currentTab !== 'judicial') {
       query = query.eq('user_id', currentUserId);
     }
