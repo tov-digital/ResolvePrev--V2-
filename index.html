@@ -650,24 +650,24 @@
                       <span class="filter-chip-text">Nascidos</span>
                     </label>
                     <label class="filter-radio-chip">
-                      <input type="radio" name="filterDateSM" class="filter-date-radio-sm" value="sm_1mes">
+                      <input type="radio" name="filterDateSM" class="filter-date-radio-sm" value="sm_alta">
                       <span class="filter-chip-custom-radio"></span>
-                      <span class="filter-chip-text">Em 1 mês</span>
+                      <span class="filter-chip-text">Alta</span>
                     </label>
                     <label class="filter-radio-chip">
-                      <input type="radio" name="filterDateSM" class="filter-date-radio-sm" value="sm_2meses">
+                      <input type="radio" name="filterDateSM" class="filter-date-radio-sm" value="sm_media">
                       <span class="filter-chip-custom-radio"></span>
-                      <span class="filter-chip-text">Em 2 meses</span>
+                      <span class="filter-chip-text">Média</span>
                     </label>
                     <label class="filter-radio-chip">
-                      <input type="radio" name="filterDateSM" class="filter-date-radio-sm" value="sm_3meses">
+                      <input type="radio" name="filterDateSM" class="filter-date-radio-sm" value="sm_baixa">
                       <span class="filter-chip-custom-radio"></span>
-                      <span class="filter-chip-text">Em 3 meses</span>
+                      <span class="filter-chip-text">Baixa</span>
                     </label>
                     <label class="filter-radio-chip">
-                      <input type="radio" name="filterDateSM" class="filter-date-radio-sm" value="sm_mais3meses">
+                      <input type="radio" name="filterDateSM" class="filter-date-radio-sm" value="" checked>
                       <span class="filter-chip-custom-radio"></span>
-                      <span class="filter-chip-text">Mais de 3 meses</span>
+                      <span class="filter-chip-text">Qualquer período</span>
                     </label>
                   </div>
                 </div>
@@ -1804,30 +1804,28 @@ var(--border); flex-shrink: 0;">
                   <form id="clientAnswersFormSM"
                     style="display: none; flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding-right: 0; min-height: 0;">
                     
-                    <!-- Pergunta 1: Qual sua situação de trabalho? -->
+                    <!-- Pergunta 1: Como contribuiu/contribui para o INSS? -->
                     <div class="qual-field-group">
                       <div class="qual-header-row">
-                        <label for="sm_respTrabalhoRegistrado" class="qual-field-label">1. Qual sua situação de trabalho?</label>
+                        <label for="sm_respContribuicaoInss" class="qual-field-label">1. Como contribuiu/contribui para o INSS?</label>
                       </div>
-                      <select id="sm_respTrabalhoRegistrado" class="qual-select">
+                      <select id="sm_respContribuicaoInss" class="qual-select">
                         <option value="">Selecione...</option>
                         <option value="CLT">CLT</option>
-                        <option value="MEI">MEI</option>
-                        <option value="Autônoma">Autônoma</option>
+                        <option value="MEI ou Autônoma">MEI ou Autônoma</option>
                         <option value="Desempregada">Desempregada</option>
                       </select>
                     </div>
 
-                    <!-- Pergunta 2: Já contribuiu para o INSS? -->
+                    <!-- Pergunta 2: Teve segunda atividade? -->
                     <div class="qual-field-group">
                       <div class="qual-header-row">
-                        <label for="sm_respHistoricoCarteira" class="qual-field-label">2. Já contribuiu para o INSS?</label>
+                        <label for="sm_respSegundaAtividade" class="qual-field-label">2. Teve segunda atividade?</label>
                       </div>
-                      <select id="sm_respHistoricoCarteira" class="qual-select">
+                      <select id="sm_respSegundaAtividade" class="qual-select">
                         <option value="">Selecione...</option>
-                        <option value="Sim">Sim</option>
-                        <option value="Não">Não</option>
-                        <option value="Não sei">Não sei</option>
+                        <option value="CLT">CLT</option>
+                        <option value="MEI ou Autônoma">MEI ou Autônoma</option>
                       </select>
                     </div>
 
@@ -1840,8 +1838,6 @@ var(--border); flex-shrink: 0;">
                         <option value="">Selecione...</option>
                         <option value="Não">Não</option>
                         <option value="Negado">Negado</option>
-                        <option value="Em análise">Em análise</option>
-                        <option value="Aprovado">Aprovado</option>
                         <option value="Não sei">Não sei</option>
                       </select>
                     </div>

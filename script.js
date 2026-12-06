@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     const filterDateLabel = document.getElementById('filterDateSectionLabel');
     if (filterDateLabel) {
-      filterDateLabel.textContent = productKey === 'maternidade' ? 'Previsão / Parto' : 'Requerimento';
+      filterDateLabel.textContent = productKey === 'maternidade' ? 'Prioridade' : 'Requerimento';
     }
   }
 
@@ -4094,7 +4094,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.querySelectorAll('.filter-status-cb').forEach(cb => cb.checked = false);
     const anyDateRadio = document.querySelector('.filter-date-radio[value=""]');
     if (anyDateRadio) anyDateRadio.checked = true;
-    document.querySelectorAll('.filter-date-radio-sm').forEach(radio => radio.checked = false);
+    const anyDateRadioSM = document.querySelector('.filter-date-radio-sm[value=""]');
+    if (anyDateRadioSM) anyDateRadioSM.checked = true;
     if (crmSearchInput) crmSearchInput.value = '';
     activeStatusFilters = [];
     activeDateFilter = '';
@@ -4664,19 +4665,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Permite desselecionar uma opção de data clicando nela novamente (Salário Maternidade)
-  document.querySelectorAll('.filter-date-radio-sm').forEach(radio => {
-    let wasChecked = false;
-    radio.addEventListener('mousedown', () => {
-      wasChecked = radio.checked;
-    });
-    radio.addEventListener('click', () => {
-      if (wasChecked) {
-        radio.checked = false;
-      }
-    });
-  });
-
   // Função auxiliar: calcula diferença em dias entre hoje e a data do card
   function daysDiff(dateStr) {
     if (!dateStr) return null;
@@ -4686,23 +4674,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     return Math.ceil((target - today) / 86400000); // positivo = futuro, negativo = passado
   }
 
-  // Função auxiliar: retorna a cor da etiqueta ('purple', 'red', 'orange', 'yellow', 'blue') para Salário Maternidade
+  // Função auxiliar: retorna a cor da etiqueta ('purple', 'red', 'yellow', 'blue') para Salário Maternidade
   function getMaternidadeBadgeColor(card) {
     if (card.data_requerimento) {
       const diff = daysDiff(card.data_requerimento);
       if (diff === null) return null;
-      if (diff < 0) return 'purple';
-      if (diff <= 30) return 'red';
-      if (diff <= 60) return 'orange';
-      if (diff <= 90) return 'yellow';
-      return 'blue';
+      if (diff < 0) return 'purple';    // Nascidos (data já passou) -> Roxo
+      if (diff <= 90) return 'red';     // Alta (até 90 dias) -> Vermelho
+      if (diff <= 180) return 'yellow'; // Média (até 180 dias) -> Amarelo
+      if (diff <= 270) return 'blue';   // Baixa (até 270 dias) -> Azul
+      return null;
     } else if (card.tempo) {
       const tempoKey = card.tempo.trim().toLowerCase();
-      if (tempoKey === 'altíssima' || tempoKey === 'altissima') return 'red';
-      if (tempoKey === 'alta') return 'orange';
+      if (tempoKey === 'nascido') return 'purple';
+      if (tempoKey === 'altíssima' || tempoKey === 'altissima' || tempoKey === 'alta') return 'red';
       if (tempoKey === 'média' || tempoKey === 'media') return 'yellow';
       if (tempoKey === 'baixa') return 'blue';
-      if (tempoKey === 'nascido') return 'purple';
       return null;
     }
     return null;
@@ -4762,7 +4749,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.querySelectorAll('.filter-status-cb').forEach(cb => cb.checked = false);
       const anyDateRadio = document.querySelector('.filter-date-radio[value=""]');
       if (anyDateRadio) anyDateRadio.checked = true;
-      document.querySelectorAll('.filter-date-radio-sm').forEach(radio => radio.checked = false);
+      const anyDateRadioSM = document.querySelector('.filter-date-radio-sm[value=""]');
+      if (anyDateRadioSM) anyDateRadioSM.checked = true;
       activeStatusFilters = [];
       activeDateFilter = '';
 
@@ -4822,10 +4810,9 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (!color) return false;
           switch (activeDateFilter) {
             case 'sm_nascidos': return color === 'purple';
-            case 'sm_1mes': return color === 'red';
-            case 'sm_2meses': return color === 'orange';
-            case 'sm_3meses': return color === 'yellow';
-            case 'sm_mais3meses': return color === 'blue';
+            case 'sm_alta': return color === 'red';
+            case 'sm_media': return color === 'yellow';
+            case 'sm_baixa': return color === 'blue';
             default: return true;
           }
         } else {
@@ -4896,11 +4883,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         const diff = Math.ceil((target - today) / 86400000);
 
         if (isMaternidade) {
-          if (diff < 0) dateClass = 'date-purple';           // Data já passou -> Roxo
-          else if (diff <= 30) dateClass = 'date-red';       // Daqui 30 dias ou menos -> Vermelho
-          else if (diff <= 60) dateClass = 'date-orange';    // Daqui 60 dias ou menos -> Laranja
-          else if (diff <= 90) dateClass = 'date-yellow';    // Daqui 90 dias ou menos -> Amarelo
-          else dateClass = 'date-blue';                      // Daqui a mais de 90 dias -> Azul
+          if (diff < 0) dateClass = 'date-purple';           // Nascidos (data já passou) -> Roxo
+          else if (diff <= 90) dateClass = 'date-red';       // Alta (até 90 dias) -> Vermelho
+          else if (diff <= 180) dateClass = 'date-yellow';   // Média (até 180 dias) -> Amarelo
+          else if (diff <= 270) dateClass = 'date-blue';     // Baixa (até 270 dias) -> Azul
+          else dateClass = 'date-gray';                      // Acima de 270 dias -> Cinza
         } else {
           if (diff < 0) dateClass = 'date-purple';
           else if (diff <= 7) dateClass = 'date-red';
@@ -4911,10 +4898,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else if (isMaternidade && card.tempo) {
         formattedDate = escapeHtml(card.tempo);
         const tempoKey = card.tempo.trim().toLowerCase();
-        if (tempoKey === 'altíssima' || tempoKey === 'altissima') {
-          dateClass = 'date-red';      // Altíssima = Vermelho
-        } else if (tempoKey === 'alta') {
-          dateClass = 'date-orange';   // Alta = Laranja
+        if (tempoKey === 'altíssima' || tempoKey === 'altissima' || tempoKey === 'alta') {
+          dateClass = 'date-red';      // Alta = Vermelho
         } else if (tempoKey === 'média' || tempoKey === 'media') {
           dateClass = 'date-yellow';   // Média = Amarela
         } else if (tempoKey === 'baixa') {
@@ -5390,11 +5375,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const color = getMaternidadeBadgeColor(card);
       // Ordem solicitada:
       // 1. Roxas (Nascidos / Passou) -> grupo 0
-      // 2. Vermelhas (Altíssima / <= 30 dias) -> grupo 10000
-      // 3. Laranjas (Alta / <= 60 dias) -> grupo 20000
-      // 4. Amarelas (Média / <= 90 dias) -> grupo 30000
-      // 5. Azuis (Baixa / > 90 dias) -> grupo 40000
-      // 6. Sem informação / Outro -> grupo 900000
+      // 2. Vermelhas (Alta / até 90 dias) -> grupo 10000
+      // 3. Amarelas (Média / até 180 dias) -> grupo 30000
+      // 4. Azuis (Baixa / até 270 dias) -> grupo 40000
+      // 5. Sem informação / Acima de 270 dias -> grupo 900000
       const colorPriority = {
         'purple': 0,
         'red': 10000,
@@ -5553,15 +5537,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       if (isMaternidade) {
         if (diffDays < 0) {
-          dateStatusClass = 'date-purple'; // Data já passou -> Roxo
-        } else if (diffDays <= 30) {
-          dateStatusClass = 'date-red';    // Daqui 30 dias ou menos -> Vermelho
-        } else if (diffDays <= 60) {
-          dateStatusClass = 'date-orange'; // Daqui 60 dias ou menos -> Laranja
+          dateStatusClass = 'date-purple'; // Nascidos (data já passou) -> Roxo
         } else if (diffDays <= 90) {
-          dateStatusClass = 'date-yellow'; // Daqui 90 dias ou menos -> Amarelo
+          dateStatusClass = 'date-red';    // Alta (até 90 dias) -> Vermelho
+        } else if (diffDays <= 180) {
+          dateStatusClass = 'date-yellow'; // Média (até 180 dias) -> Amarelo
+        } else if (diffDays <= 270) {
+          dateStatusClass = 'date-blue';   // Baixa (até 270 dias) -> Azul
         } else {
-          dateStatusClass = 'date-blue';   // Daqui a mais de 90 dias -> Azul
+          dateStatusClass = 'date-gray';   // Acima de 270 dias -> Cinza
         }
       } else {
         if (diffDays < 0) {
@@ -5579,10 +5563,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (isMaternidade && card.tempo) {
       formattedDate = escapeHtml(card.tempo);
       const tempoKey = card.tempo.trim().toLowerCase();
-      if (tempoKey === 'altíssima' || tempoKey === 'altissima') {
-        dateStatusClass = 'date-red';      // Altíssima = Vermelho
-      } else if (tempoKey === 'alta') {
-        dateStatusClass = 'date-orange';   // Alta = Laranja
+      if (tempoKey === 'altíssima' || tempoKey === 'altissima' || tempoKey === 'alta') {
+        dateStatusClass = 'date-red';      // Alta = Vermelho
       } else if (tempoKey === 'média' || tempoKey === 'media') {
         dateStatusClass = 'date-yellow';   // Média = Amarela
       } else if (tempoKey === 'baixa') {
@@ -7106,11 +7088,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           formAposentadoria.style.display = 'none';
           formSM.style.display = 'block';
 
-          const smTrabalho = document.getElementById('sm_respTrabalhoRegistrado');
-          if (smTrabalho) smTrabalho.value = card.trabalho_registrado || '';
+          const smContribuicao = document.getElementById('sm_respContribuicaoInss');
+          if (smContribuicao) smContribuicao.value = card.contribuicao_inss || '';
 
-          const smHistorico = document.getElementById('sm_respHistoricoCarteira');
-          if (smHistorico) smHistorico.value = card.historico_carteira_ou_inss || '';
+          const smSegundaAtividade = document.getElementById('sm_respSegundaAtividade');
+          if (smSegundaAtividade) smSegundaAtividade.value = card.segunda_atividade || '';
 
           const smJaPediu = document.getElementById('sm_respJaPediuBeneficio');
           if (smJaPediu) smJaPediu.value = card.ja_pediu_beneficio || '';
@@ -7540,8 +7522,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let updatedAnswers = {};
 
     if (window.currentProduct === 'maternidade') {
-      const smTrabalho = document.getElementById('sm_respTrabalhoRegistrado');
-      const smHistorico = document.getElementById('sm_respHistoricoCarteira');
+      const smContribuicao = document.getElementById('sm_respContribuicaoInss');
+      const smSegundaAtividade = document.getElementById('sm_respSegundaAtividade');
       const smJaPediu = document.getElementById('sm_respJaPediuBeneficio');
       const smIdadeInput = document.getElementById('statIdadeInput');
       const titularVal = document.getElementById('respTitularBeneficioSM') ? document.getElementById('respTitularBeneficioSM').value : (currentActiveCard?.titular_do_beneficio || 'Não');
@@ -7554,8 +7536,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         Idade: parsedIdade,
         tempo: currentActiveCard?.tempo || '',
         titular_do_beneficio: titularVal,
-        trabalho_registrado: smTrabalho ? smTrabalho.value : '',
-        historico_carteira_ou_inss: smHistorico ? smHistorico.value.trim() : '',
+        contribuicao_inss: smContribuicao ? smContribuicao.value : '',
+        segunda_atividade: smSegundaAtividade ? smSegundaAtividade.value : '',
         ja_pediu_beneficio: smJaPediu ? smJaPediu.value : '',
         detalhes: respDetalhes ? respDetalhes.value.trim() : ''
       };
@@ -10083,8 +10065,8 @@ function updateQualificationProgress() {
     if (!formSM) return;
 
     const smQuestions = [
-      document.getElementById('sm_respTrabalhoRegistrado'),
-      document.getElementById('sm_respHistoricoCarteira'),
+      document.getElementById('sm_respContribuicaoInss'),
+      document.getElementById('sm_respSegundaAtividade'),
       document.getElementById('sm_respJaPediuBeneficio')
     ];
 
@@ -10425,11 +10407,11 @@ function compileQualificationSummary() {
       smBlocks.push(`É o titular?\nR: ${titularVal}`);
     }
 
-    const q1 = document.getElementById('sm_respTrabalhoRegistrado');
-    if (q1 && q1.value) smBlocks.push(`1. Qual sua situação de trabalho?\nR: ${q1.value}`);
+    const q1 = document.getElementById('sm_respContribuicaoInss');
+    if (q1 && q1.value) smBlocks.push(`1. Como contribuiu/contribui para o INSS?\nR: ${q1.value}`);
 
-    const q2 = document.getElementById('sm_respHistoricoCarteira');
-    if (q2 && q2.value) smBlocks.push(`2. Já contribuiu para o INSS?\nR: ${q2.value}`);
+    const q2 = document.getElementById('sm_respSegundaAtividade');
+    if (q2 && q2.value) smBlocks.push(`2. Teve segunda atividade?\nR: ${q2.value}`);
 
     const q3 = document.getElementById('sm_respJaPediuBeneficio');
     if (q3 && q3.value) smBlocks.push(`3. Já solicitou esse benefício?\nR: ${q3.value}`);
