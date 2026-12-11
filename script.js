@@ -6486,8 +6486,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         return v;
       }
 
-      const digitsOnly = rawPhone.replace(/\D/g, '');
-      const phoneVal = digitsOnly.startsWith('0') ? digitsOnly : '0' + digitsOnly;
       function copyPhoneToClipboard(rawPhone) {
         const digitsOnly = (rawPhone || '').replace(/\D/g, '');
         if (!digitsOnly) return;
@@ -6495,21 +6493,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(phoneVal).then(() => {
-            modalBtnCopyPhone.classList.add('copied');
-            modalBtnCopyPhone.title = 'Telefone copiado!';
-            const originalSvg = modalBtnCopyPhone.innerHTML;
-            modalBtnCopyPhone.innerHTML = `
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-        `;
             showToast('Telefone copiado para a área de transferência!');
-
-            setTimeout(() => {
-              modalBtnCopyPhone.classList.remove('copied');
-              modalBtnCopyPhone.title = 'Copiar telefone';
-              modalBtnCopyPhone.innerHTML = originalSvg;
-            }, 2000);
           }).catch(() => {
             try {
               const tempInput = document.createElement('input');
@@ -9051,24 +9035,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
 
-      // --- Aes dos botes no rodap do modal ---
       // --- Ações dos botões no rodapé do modal ---
       const modalBtnEnviarMensagem = document.getElementById('modalBtnEnviarMensagem');
       if (modalBtnEnviarMensagem) {
         modalBtnEnviarMensagem.addEventListener('click', () => {
           if (!currentActiveCard || !currentActiveCard.telefone) {
-            showToast('Telefone no informado.');
             showToast('Telefone não informado.');
             return;
           }
           const digits = currentActiveCard.telefone.replace(/\D/g, '');
           if (digits) {
-            window.open(`https://web.whatsapp.com/send/?phone=55${digits}`, '_blank');
             copyPhoneToClipboard(currentActiveCard.telefone);
             const waDigits = digits.replace(/^0+/, '');
             window.open(`https://web.whatsapp.com/send/?phone=55${waDigits}`, '_blank');
           } else {
-            showToast('Telefone invlido.');
             showToast('Telefone inválido.');
           }
         });
