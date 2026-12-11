@@ -1922,14 +1922,37 @@ var(--border); flex-shrink: 0;">
                 <span id="sheetAssigneeName" class="sheet-assignee-name">Atribuir</span>
               </button>
 
-              <button type="button" id="modalBtnCopyPhone" class="btn-copy-phone" title="Copiar telefone"
+              <button type="button" id="modalBtnCopyPhone" class="btn-copy-phone" title="Copiar telefone" <button
+                type="button" id="modalBtnEditPhone" class="btn-edit-phone" title="Editar telefone"
                 style="border:none; background:transparent; border-radius:6px; padding:6px; font-size:13px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-tertiary, #94a3b8); transition:all 0.15s ease;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
                   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  <path d="m15 5 4 4" />
                 </svg>
               </button>
+              <div id="modalEditPhoneInline"
+                style="display:none; align-items:center; gap:4px; border:1px solid var(--color-primary); background:var(--surface-1); border-radius:8px; padding:5px 10px;">
+                <input type="text" id="modalEditPhoneInput" placeholder="(00) 00000-0000" maxlength="15"
+                  style="border:none; outline:none; background:transparent; font-size:13px; font-weight:500; color:var(--text-primary); width:126px;">
+                <button type="button" id="modalSavePhoneBtn" title="Salvar telefone"
+                  style="border:none; background:transparent; cursor:pointer; color:#16a34a; display:inline-flex; align-items:center; justify-content:center; padding:2px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </button>
+                <button type="button" id="modalCancelPhoneBtn" title="Cancelar"
+                  style="border:none; background:transparent; cursor:pointer; color:var(--text-tertiary, #94a3b8); display:inline-flex; align-items:center; justify-content:center; padding:2px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
               <button id="modalBtnEnviarMensagem" class="btn-whatsapp"
                 style="border:1px solid var(--border); background:var(--surface-1); border-radius:8px; padding:8px 14px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--color-primary);">
                 <i class="ti ti-brand-whatsapp" style="font-size:16px" aria-hidden="true"></i><span
