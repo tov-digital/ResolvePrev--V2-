@@ -2542,82 +2542,82 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         }
 
-          // 2. Atualizar SEMPRE diretamente na tabela profiles no Supabase (garante persistência imediata)
-          if (supabase) {
-            const { data: existingProfile } = await supabase
+        // 2. Atualizar SEMPRE diretamente na tabela profiles no Supabase (garante persistência imediata)
+        if (supabase) {
+          const { data: existingProfile } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', userId)
+            .maybeSingle();
+
+          const updatePayload = {
+            full_name: name,
+            email: email,
+            role: role,
+            operacao: operacao,
+            updated_at: new Date().toISOString()
+          };
+
+          if (existingProfile) {
+            if ('nome' in existingProfile) updatePayload.nome = name;
+            if ('name' in existingProfile) updatePayload.name = name;
+          }
+
+          const { data: updatedData, error: updateError } = await supabase
+            .from('profiles')
+            .update(updatePayload)
+            .eq('id', userId)
+            .select();
+
+          if (updateError || !updatedData || updatedData.length === 0) {
+            console.warn('Update direto não afetou linhas (possível RLS). Tentando upsert com id:', updateError);
+            const upsertPayload = { id: userId, ...updatePayload };
+            const { error: upsertErr } = await supabase
               .from('profiles')
-              .select('*')
-              .eq('id', userId)
-              .maybeSingle();
+              .upsert(upsertPayload, { onConflict: 'id' });
 
-            const updatePayload = {
-              full_name: name,
-              email: email,
-              role: role,
-              operacao: operacao,
-              updated_at: new Date().toISOString()
-            };
-
-            if (existingProfile) {
-              if ('nome' in existingProfile) updatePayload.nome = name;
-              if ('name' in existingProfile) updatePayload.name = name;
-            }
-
-            const { data: updatedData, error: updateError } = await supabase
-              .from('profiles')
-              .update(updatePayload)
-              .eq('id', userId)
-              .select();
-
-            if (updateError || !updatedData || updatedData.length === 0) {
-              console.warn('Update direto não afetou linhas (possível RLS). Tentando upsert com id:', updateError);
-              const upsertPayload = { id: userId, ...updatePayload };
-              const { error: upsertErr } = await supabase
-                .from('profiles')
-                .upsert(upsertPayload, { onConflict: 'id' });
-              
-              if (upsertErr) {
-                console.error('Falha no upsert em profiles:', upsertErr);
-              }
-            }
-
-            // Se for a própria sessão do admin logado, atualizar via SDK cliente
-            if (newPassword) {
-              const { data: { session } } = await supabase.auth.getSession();
-              if (session && session.user && session.user.id === userId) {
-                await supabase.auth.updateUser({ password: newPassword });
-              }
+            if (upsertErr) {
+              console.error('Falha no upsert em profiles:', upsertErr);
             }
           }
 
-          // Atualizar lista em memória e re-renderizar para resposta imediata na UI
-          const cachedUser = cachedUsersList.find(u => u.id === userId);
-          if (cachedUser) {
-            cachedUser.full_name = name;
-            cachedUser.nome = name;
-            cachedUser.email = email;
-            cachedUser.role = role;
-            cachedUser.operacao = operacao;
+          // Se for a própria sessão do admin logado, atualizar via SDK cliente
+          if (newPassword) {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session && session.user && session.user.id === userId) {
+              await supabase.auth.updateUser({ password: newPassword });
+            }
           }
-
-          if (edgeHandled) {
-            showToast(newPassword ? 'Perfil e nova senha salvos com sucesso no Supabase Auth!' : 'Perfil do usuário atualizado com sucesso!');
-          } else {
-            showToast(newPassword ? 'Perfil salvo no banco. Publicar Edge Function para sincronizar a nova senha de outros usuários no Auth.' : 'Perfil do usuário atualizado com sucesso!');
-          }
-
-          document.getElementById('modalAdminEditUser').classList.add('hidden');
-          adminEditUserForm.reset();
-          await loadAdminUsersTable(adminUserSearchInput ? adminUserSearchInput.value.trim() : '');
-        } catch (err) {
-          console.error('Erro ao atualizar usuário:', err);
-          showToast(`Erro ao atualizar usuário: ${err.message || 'Falha na requisição'}`);
-        } finally {
-          btnText.textContent = 'Salvar Alterações';
-          spinner.classList.add('hidden');
-          submitBtn.disabled = false;
         }
-      });
+
+        // Atualizar lista em memória e re-renderizar para resposta imediata na UI
+        const cachedUser = cachedUsersList.find(u => u.id === userId);
+        if (cachedUser) {
+          cachedUser.full_name = name;
+          cachedUser.nome = name;
+          cachedUser.email = email;
+          cachedUser.role = role;
+          cachedUser.operacao = operacao;
+        }
+
+        if (edgeHandled) {
+          showToast(newPassword ? 'Perfil e nova senha salvos com sucesso no Supabase Auth!' : 'Perfil do usuário atualizado com sucesso!');
+        } else {
+          showToast(newPassword ? 'Perfil salvo no banco. Publicar Edge Function para sincronizar a nova senha de outros usuários no Auth.' : 'Perfil do usuário atualizado com sucesso!');
+        }
+
+        document.getElementById('modalAdminEditUser').classList.add('hidden');
+        adminEditUserForm.reset();
+        await loadAdminUsersTable(adminUserSearchInput ? adminUserSearchInput.value.trim() : '');
+      } catch (err) {
+        console.error('Erro ao atualizar usuário:', err);
+        showToast(`Erro ao atualizar usuário: ${err.message || 'Falha na requisição'}`);
+      } finally {
+        btnText.textContent = 'Salvar Alterações';
+        spinner.classList.add('hidden');
+        submitBtn.disabled = false;
+      }
+    });
   }
 
   // Submit Excluir Usuário
@@ -4822,7 +4822,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             case 'vencidos': return diff < 0;                  // data já passou (Roxo)
             case 'menos7': return diff >= 0 && diff <= 7;   // em até uma semana (Vermelho)
             case 'menos30': return diff > 7 && diff <= 30;   // entre 8 e 30 dias (Amarelo)
-            case 'menos365': return diff > 30 && diff <= 365; // entre 31 e 365 dias (Azul)
+            case 'menos180': return diff > 30 && diff <= 180; // entre 31 e 180 dias (Azul)
             default: return true;
           }
         }
@@ -4892,7 +4892,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (diff < 0) dateClass = 'date-purple';
           else if (diff <= 7) dateClass = 'date-red';
           else if (diff <= 30) dateClass = 'date-yellow';
-          else if (diff <= 365) dateClass = 'date-blue';
+          else if (diff <= 180) dateClass = 'date-blue';
           else dateClass = 'date-gray';
         }
       } else if (isMaternidade && card.tempo) {
@@ -5554,10 +5554,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           dateStatusClass = 'date-red';    // A data está a 7 ou menos dias -> Vermelho
         } else if (diffDays <= 30) {
           dateStatusClass = 'date-yellow'; // A data está entre 30 e 7 dias -> Amarelo
-        } else if (diffDays <= 365) {
-          dateStatusClass = 'date-blue';   // A data está entre 365 e 30 dias -> Azul
+        } else if (diffDays <= 180) {
+          dateStatusClass = 'date-blue';   // A data está entre 180 e 30 dias -> Azul
         } else {
-          dateStatusClass = 'date-gray';   // Acima de 365 dias -> Cinza
+          dateStatusClass = 'date-gray';   // Acima de 180 dias -> Cinza
         }
       }
     } else if (isMaternidade && card.tempo) {

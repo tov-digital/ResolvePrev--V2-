@@ -265,12 +265,14 @@
       <nav class="sidebar-nav">
         <!-- Seletor de Operação (Dropdown Lateral - Apenas Administrador) -->
         <div class="product-switcher-container hidden" id="productSwitcherContainer">
-          <button type="button" id="productSwitcherBtn" class="product-switcher-btn" title="Selecionar Operação" aria-expanded="false" aria-haspopup="true">
+          <button type="button" id="productSwitcherBtn" class="product-switcher-btn" title="Selecionar Operação"
+            aria-expanded="false" aria-haspopup="true">
             <span class="product-icon-wrap">
               <img src="assets/images/support-headset.png" alt="Operação" class="product-icon-img">
             </span>
             <span class="nav-label product-label" id="currentProductLabel">Aposentadoria</span>
-            <svg class="product-caret" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="product-caret" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>
@@ -286,7 +288,9 @@
                   <span class="product-option-name">Aposentadoria</span>
                   <span class="product-option-desc">Ambiente atual de aposentadorias</span>
                 </div>
-                <svg class="product-check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="product-check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </button>
@@ -295,7 +299,9 @@
                   <span class="product-option-name">Salário Maternidade</span>
                   <span class="product-option-desc">Ambiente de salário maternidade</span>
                 </div>
-                <svg class="product-check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="product-check-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </button>
@@ -633,8 +639,10 @@
                     </label>
                     <label class="filter-radio-chip">
                       <input type="radio" name="filterDate" class="filter-date-radio" value="menos365">
+                      <input type="radio" name="filterDate" class="filter-date-radio" value="menos180">
                       <span class="filter-chip-custom-radio"></span>
                       <span class="filter-chip-text">Em um ano</span>
+                      <span class="filter-chip-text">Em um semestre</span>
                     </label>
                     <label class="filter-radio-chip">
                       <input type="radio" name="filterDate" class="filter-date-radio" value="" checked>
@@ -1101,8 +1109,7 @@ var(--border); flex-shrink: 0;">
                 </div>
               </button>
 
-              <button type="button" class="close-lead-option" data-action-label="Churn"
-                data-action-value="churn">
+              <button type="button" class="close-lead-option" data-action-label="Churn" data-action-value="churn">
                 <div class="close-lead-info">
                   <span class="close-lead-title">Churn</span>
                   <span class="close-lead-desc">Não conseguimos seguir com o cliente</span>
@@ -1196,20 +1203,26 @@ var(--border); flex-shrink: 0;">
         <div id="clientSheetMetricsContainer"
           style="padding:0 20px 16px; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; flex-shrink: 0;">
           <div id="boxStatIdade" style="background:var(--surface-1); border-radius:var(--radius); padding:10px 12px;">
-            <label id="labelStatIdade" for="statIdadeInput" style="margin:0; font-size:11px; color:var(--text-secondary); display:block;">Idade</label>
+            <label id="labelStatIdade" for="statIdadeInput"
+              style="margin:0; font-size:11px; color:var(--text-secondary); display:block;">Idade</label>
             <!-- Elemento de texto estático para Aposentadoria (cálculo automático original) -->
-            <p id="statIdade" style="margin:2px 0 0; font-size:18px; font-weight:700; color:var(--text-primary); display:block;">-</p>
+            <p id="statIdade"
+              style="margin:2px 0 0; font-size:18px; font-weight:700; color:var(--text-primary); display:block;">-</p>
             <!-- Input editável exclusivo para Salário Maternidade (digitação manual) -->
             <input type="number" id="statIdadeInput" class="sheet-input" placeholder="-" min="0" max="120" step="1"
               style="margin:2px 0 0; font-size:18px; font-weight:700; background:transparent; border:none; outline:none; padding:0; width:100%; color:var(--text-primary); display:none;">
           </div>
           <!-- Contribuição total (Aposentadoria) / É o titular? (Salário Maternidade) -->
-          <div id="boxStatContribuicao" style="background:var(--surface-1); border-radius:var(--radius); padding:10px 12px;">
-            <div style="margin:0; font-size:11px; color:var(--text-secondary); display:flex; align-items:center; justify-content:space-between; gap:4px;">
-              <label for="respTempoContribuicao" style="margin:0; font-weight:normal; cursor:text;">Contribuição total</label>
+          <div id="boxStatContribuicao"
+            style="background:var(--surface-1); border-radius:var(--radius); padding:10px 12px;">
+            <div
+              style="margin:0; font-size:11px; color:var(--text-secondary); display:flex; align-items:center; justify-content:space-between; gap:4px;">
+              <label for="respTempoContribuicao" style="margin:0; font-weight:normal; cursor:text;">Contribuição
+                total</label>
             </div>
             <!-- Keep input but style it like text -->
-            <input type="number" id="respTempoContribuicao" placeholder="0" min="0" step="1" style="margin:2px 0 0; font-size:18px; font-weight:500; background:transparent; border:none; outline:none; padding:0; width:100%; color:var(--text-primary);">
+            <input type="number" id="respTempoContribuicao" placeholder="0" min="0" step="1"
+              style="margin:2px 0 0; font-size:18px; font-weight:500; background:transparent; border:none; outline:none; padding:0; width:100%; color:var(--text-primary);">
           </div>
           <!-- Toggle É o titular? exclusivo para Salário Maternidade -->
           <div id="btnTitularBeneficio"
@@ -1218,7 +1231,8 @@ var(--border); flex-shrink: 0;">
             <p id="textTitularBeneficio" style="margin:2px 0 0; font-size:18px; font-weight:500; color:#B91C1C;">Não</p>
             <input type="hidden" id="respTitularBeneficioSM" value="Não">
           </div>
-          <div id="boxStatAniversario" style="background:var(--surface-1); border-radius:var(--radius); padding:10px 12px;">
+          <div id="boxStatAniversario"
+            style="background:var(--surface-1); border-radius:var(--radius); padding:10px 12px;">
             <label id="labelStatAniversario" for="statAniversario"
               style="margin:0; font-size:11px; color:var(--text-secondary); display:block; cursor:text;">Aniversário</label>
             <input type="text" id="statAniversario" class="sheet-input" placeholder="DD/MM"
@@ -1803,11 +1817,12 @@ var(--border); flex-shrink: 0;">
                   <!-- Formulário de Qualificação para Salário Maternidade -->
                   <form id="clientAnswersFormSM"
                     style="display: none; flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding-right: 0; min-height: 0;">
-                    
+
                     <!-- Pergunta 1: Como contribuiu/contribui para o INSS? -->
                     <div class="qual-field-group">
                       <div class="qual-header-row">
-                        <label for="sm_respContribuicaoInss" class="qual-field-label">1. Como contribuiu/contribui para o INSS?</label>
+                        <label for="sm_respContribuicaoInss" class="qual-field-label">1. Como contribuiu/contribui para
+                          o INSS?</label>
                       </div>
                       <select id="sm_respContribuicaoInss" class="qual-select">
                         <option value="">Selecione...</option>
@@ -1832,7 +1847,8 @@ var(--border); flex-shrink: 0;">
                     <!-- Pergunta 3: Já solicitou esse benefício? -->
                     <div class="qual-field-group">
                       <div class="qual-header-row">
-                        <label for="sm_respJaPediuBeneficio" class="qual-field-label">3. Já solicitou esse benefício?</label>
+                        <label for="sm_respJaPediuBeneficio" class="qual-field-label">3. Já solicitou esse
+                          benefício?</label>
                       </div>
                       <select id="sm_respJaPediuBeneficio" class="qual-select">
                         <option value="">Selecione...</option>
@@ -1918,7 +1934,8 @@ var(--border); flex-shrink: 0;">
               </button>
               <button id="modalBtnEnviarMensagem" class="btn-whatsapp"
                 style="border:1px solid var(--border); background:var(--surface-1); border-radius:8px; padding:8px 14px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--color-primary);">
-                <i class="ti ti-brand-whatsapp" style="font-size:16px" aria-hidden="true"></i><span id="modalBtnEnviarMensagemText">Enviar mensagem</span></button>
+                <i class="ti ti-brand-whatsapp" style="font-size:16px" aria-hidden="true"></i><span
+                  id="modalBtnEnviarMensagemText">Enviar mensagem</span></button>
               <button id="modalBtnAgendarReuniao" class="btn-gmail"
                 style="border:1px solid var(--border); background:var(--surface-1); border-radius:8px; padding:8px 14px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--color-primary);">
                 <i class="ti ti-calendar-plus" style="font-size:16px" aria-hidden="true"></i>Agendar reunião</button>
@@ -2069,8 +2086,8 @@ números">
                         <button type="button" id="toggleSenhaGovBtn" class="input-action-btn" title="Mostrar senha"
                           aria-label="Mostrar senha" style="color: var(--text-tertiary, #94a3b8);">
                           <svg id="senhaGovEyeIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round">
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                             <circle cx="12" cy="12" r="3" />
                           </svg>
@@ -2458,7 +2475,8 @@ números">
         </div>
         <h3>Mover para Documentação?</h3>
         <p style="margin-top: 8px; line-height: 1.5; color: #1E293B;">
-          Confirma que alguma documentação de <strong id="documentacaoCardName">este cliente</strong> precisa ser corrigida?
+          Confirma que alguma documentação de <strong id="documentacaoCardName">este cliente</strong> precisa ser
+          corrigida?
         </p>
       </div>
       <div class="modal-actions-row" style="margin-top: 1.5rem; justify-content: flex-end;">
